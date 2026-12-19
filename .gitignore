@@ -2,3 +2,5 @@
 Thumbs.db
 Desktop.ini
 *.log
+.agents/
+skills-lock.json
