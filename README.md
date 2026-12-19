@@ -4,7 +4,7 @@ Prywatny, statyczny planer tygodnia jako PWA. Nie wymaga backendu ani procesu bu
 
 ## Uruchomienie lokalne
 
-Uruchom lokalny serwer, na przykład `python -m http.server 8000`, a następnie otwórz `http://localhost:8000`. Moduły JavaScript są ładowane przez przeglądarkę i wymagają serwera HTTP.
+Uruchom lokalny serwer, na przykład `python -m http.server 8000`, a następnie otwórz `http://localhost:8000`. Moduły JavaScript są ładowane przez przeglądarkę i wymagają serwera HTTP. Na `localhost` Service Worker jest wyłączony, więc lokalne zmiany widać po zwykłym odświeżeniu. W wersji HTTPS Service Worker nadal obsługuje tryb PWA.
 
 ## GitHub Pages
 

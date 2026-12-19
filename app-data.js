@@ -10,10 +10,12 @@ export const TASKS_BY_DAY = [
 ];
 export const MORNING_EXERCISES = [
   {
-    title: 'Delikatny skręt na leżąco',
-    cue: 'Połóż się na plecach, zegnij kolana i spokojnie opuść je na bok. Rozluźnij ramiona i oddychaj.',
-    seconds: 20,
-    illustration: '<img src="./illustrations/01-skret-na-lezaco.png" alt="Kobieta leżąca na plecach ze zgiętymi kolanami">',
+    title: 'Rozciąganie rotacyjne odcinka lędźwiowego',
+    cue: 'Połóż się na plecach ze zgiętymi kolanami i stopami na podłodze. Powoli opuść złączone kolana na jedną stronę (nie odrywając barków od maty), przytrzymaj 10 sekund, wróć do środka i powtórz na drugą stronę.',
+    variant: 'Mocniejszy wariant: pozostaw jedną nogę wyprostowaną na podłodze. Zgięte kolano poprowadź przeciwną ręką na bok.',
+    seconds: 60,
+    illustration: '<img src="./illustrations/moring-stretching/0-skret-na-lezaco-ramiona-wzdluz.png" alt="Kobieta leżąca na plecach ze zgiętymi kolanami i ramionami wzdłuż ciała">',
+    illustrationFrames: ['./illustrations/moring-stretching/0-skret-na-lezaco-ramiona-wzdluz.png', './illustrations/moring-stretching/01-skret-na-lezaco-ramiona-wzdluz.png', './illustrations/moring-stretching/0-skret-na-lezaco-ramiona-wzdluz.png', './illustrations/moring-stretching/02-skret-na-lezaco-pozycja-ze-zdjecia-flat.png'],
   },
   {
     title: 'Delikatny skłon w bok',

@@ -9,7 +9,9 @@ let exerciseView = 'overview';
 let exerciseRemainingMs = 0;
 let exerciseTimerId = null;
 let exerciseCountdownId = null;
+let exerciseIllustrationTimerId = null;
 let exerciseCountdownValue = 5;
+let exerciseIllustrationFrameIndex = 0;
 let exerciseSegmentStarted = 0;
 let exerciseSegmentLength = 0;
 let exerciseAudioContext = null;
@@ -17,8 +19,10 @@ let exerciseAudioContext = null;
 function clearExerciseTimers() {
   if (exerciseTimerId !== null) window.clearInterval(exerciseTimerId);
   if (exerciseCountdownId !== null) window.clearInterval(exerciseCountdownId);
+  if (exerciseIllustrationTimerId !== null) window.clearInterval(exerciseIllustrationTimerId);
   exerciseTimerId = null;
   exerciseCountdownId = null;
+  exerciseIllustrationTimerId = null;
 }
 export function openMorningRoutine({ updateUrl = true } = {}) {
   if (updateUrl && location.hash !== MORNING_ROUTINE_HASH) {
@@ -27,6 +31,7 @@ export function openMorningRoutine({ updateUrl = true } = {}) {
   clearExerciseTimers();
   prepareExerciseAudio();
   exerciseIndex = 0;
+  exerciseIllustrationFrameIndex = 0;
   exerciseState = 'ready';
   exerciseView = 'overview';
   exerciseRemainingMs = MORNING_EXERCISES[0].seconds * 1000;
@@ -82,27 +87,30 @@ function renderExerciseScreen() {
 
   const exercise = MORNING_EXERCISES[exerciseIndex];
   const layout = document.createElement('div');
-  layout.className = 'exercise-layout';
+  layout.className = 'exercise-workout';
   const artPanel = document.createElement('div');
-  artPanel.className = 'exercise-art-panel';
+  artPanel.className = 'exercise-workout-art';
   const illustration = document.createElement('div');
   illustration.className = 'exercise-illustration';
   illustration.innerHTML = exercise.illustration;
-  const artCaption = document.createElement('div');
-  artCaption.className = 'exercise-art-caption';
-  artCaption.textContent = `RUCH ${String(exerciseIndex + 1).padStart(2, '0')} / ${String(MORNING_EXERCISES.length).padStart(2, '0')}`;
-  artPanel.append(illustration, artCaption);
+  if (exercise.illustrationFrames) {
+    const image = illustration.querySelector('img');
+    if (image) image.src = exercise.illustrationFrames[exerciseIllustrationFrameIndex];
+  }
+  artPanel.append(illustration);
 
   const details = document.createElement('div');
-  details.className = 'exercise-details';
-  const eyebrow = document.createElement('p');
-  eyebrow.className = 'eyebrow';
-  eyebrow.textContent = 'PORANNE ROZCIĄGANIE';
+  details.className = 'exercise-workout-details';
   const title = document.createElement('h1');
   title.textContent = exercise.title;
   const cue = document.createElement('p');
   cue.className = 'exercise-cue';
-  cue.textContent = exercise.cue;
+  setExerciseCue(cue, exercise.cue);
+  const variant = exercise.variant ? document.createElement('p') : null;
+  if (variant) {
+    variant.className = 'exercise-variant';
+    variant.textContent = exercise.variant;
+  }
   const timerWrap = document.createElement('div');
   timerWrap.className = 'exercise-timer-wrap';
   const timerRing = document.createElement('div');
@@ -114,24 +122,16 @@ function renderExerciseScreen() {
   timerValue.id = 'exercise-timer-value';
   timerValue.setAttribute('aria-live', 'off');
   timerRing.append(timerValue);
-  const timerCaption = document.createElement('span');
-  timerCaption.className = 'exercise-timer-caption';
-  timerCaption.textContent = exerciseState === 'ready' ? 'CZAS ĆWICZENIA' : exerciseState === 'paused' ? 'PAUZA' : 'ODLICZANIE';
-  timerWrap.append(timerRing, timerCaption);
+  timerWrap.append(timerRing);
   const action = document.createElement('button');
   action.type = 'button';
   action.className = 'exercise-primary';
   action.textContent = exerciseState === 'ready' ? 'Start' : exerciseState === 'paused' ? 'Wznów' : 'Pauza';
   action.addEventListener('click', handleExerciseAction);
-  const steps = document.createElement('div');
-  steps.className = 'exercise-step-dots';
-  MORNING_EXERCISES.forEach((_, index) => {
-    const dot = document.createElement('span');
-    dot.className = `exercise-step-dot${index === exerciseIndex ? ' current' : index < exerciseIndex ? ' completed' : ''}`;
-    steps.append(dot);
-  });
-  details.append(eyebrow, title, cue, timerWrap, action, steps);
-  layout.append(artPanel, details);
+  details.append(title, cue);
+  if (variant) details.append(variant);
+  details.append(timerWrap, action);
+  layout.append(details, artPanel);
   exerciseContent.append(layout);
   updateExerciseTimer(exerciseRemainingMs);
 }
@@ -145,36 +145,31 @@ function renderMorningOverview() {
   overview.className = 'routine-overview';
   const intro = document.createElement('div');
   intro.className = 'routine-overview-intro';
-  const eyebrow = document.createElement('p');
-  eyebrow.className = 'eyebrow';
-  eyebrow.textContent = 'DOBRY POCZĄTEK DNIA';
   const title = document.createElement('h1');
   title.textContent = 'Poranne rozciąganie';
-  const description = document.createElement('p');
-  description.className = 'routine-overview-description';
-  description.textContent = 'Krótka sekwencja, która pomoże Ci łagodnie wejść w dzień.';
   const duration = document.createElement('div');
   duration.className = 'routine-duration';
-  duration.innerHTML = `<span class="routine-duration-icon" aria-hidden="true">◷</span><span><strong>${MORNING_ROUTINE_SECONDS} sek.</strong><small>Łączny czas ćwiczeń</small></span>`;
+  duration.innerHTML = `<span><strong>${MORNING_ROUTINE_SECONDS} sek.</strong><small>Łączny czas ćwiczeń</small></span>`;
   const source = document.createElement('a');
   source.className = 'routine-source';
   source.href = MORNING_ROUTINE_VIDEO;
   source.target = '_blank';
   source.rel = 'noopener noreferrer';
-  source.setAttribute('aria-label', 'Oryginalne źródło — otwórz film na YouTube w nowej karcie');
-  source.innerHTML = '<span class="routine-source-play" aria-hidden="true">▶</span><span><small>ALTERNATYWNA FORMA ĆWICZEŃ</small><strong>Oryginalne źródło</strong></span><span class="routine-source-arrow" aria-hidden="true">↗</span>';
+  source.setAttribute('aria-label', 'Oryginalne źródło na YouTube — otwórz w nowej karcie');
+  source.textContent = 'Oryginalne źródło';
   const start = document.createElement('button');
   start.type = 'button';
   start.className = 'exercise-primary routine-start';
   start.textContent = 'Start';
   start.addEventListener('click', () => {
+    prepareExerciseAudio();
     exerciseView = 'workout';
     exerciseState = 'countdown';
     exerciseCountdownValue = 5;
     renderExerciseScreen();
     startExerciseCountdown();
   });
-  intro.append(eyebrow, title, description, duration, source, start);
+  intro.append(title, duration, source, start);
 
   const first = MORNING_EXERCISES[0];
   const preview = document.createElement('section');
@@ -183,8 +178,6 @@ function renderMorningOverview() {
   const previewLabel = document.createElement('p');
   previewLabel.className = 'routine-first-label';
   previewLabel.textContent = 'PIERWSZE ĆWICZENIE';
-  const previewCard = document.createElement('div');
-  previewCard.className = 'routine-first-card';
   const art = document.createElement('div');
   art.className = 'routine-first-art';
   art.innerHTML = first.illustration;
@@ -193,15 +186,26 @@ function renderMorningOverview() {
   const exerciseTitle = document.createElement('h2');
   exerciseTitle.textContent = first.title;
   const cue = document.createElement('p');
-  cue.textContent = first.cue;
-  const interval = document.createElement('span');
-  interval.className = 'routine-first-time';
-  interval.textContent = `${first.seconds} sek.`;
-  details.append(exerciseTitle, cue, interval);
-  previewCard.append(art, details);
-  preview.append(previewLabel, previewCard);
+  setExerciseCue(cue, first.cue);
+  const variant = document.createElement('p');
+  variant.className = 'exercise-variant';
+  variant.textContent = first.variant;
+  details.append(exerciseTitle, cue, variant);
+  preview.append(previewLabel, details, art);
   overview.append(intro, preview);
   exerciseContent.append(overview);
+}
+function setExerciseCue(element, text) {
+  const emphasizedText = '10 sekund';
+  const emphasizedIndex = text.indexOf(emphasizedText);
+  if (emphasizedIndex < 0) {
+    element.textContent = text;
+    return;
+  }
+  element.append(document.createTextNode(text.slice(0, emphasizedIndex)));
+  const emphasized = document.createElement('strong');
+  emphasized.textContent = emphasizedText;
+  element.append(emphasized, document.createTextNode(text.slice(emphasizedIndex + emphasizedText.length)));
 }
 function formatTimer(milliseconds) {
   const seconds = Math.max(0, Math.ceil(milliseconds / 1000));
@@ -237,17 +241,18 @@ function handleExerciseAction() {
 function startExerciseCountdown() {
   if (exerciseCountdownId !== null) window.clearInterval(exerciseCountdownId);
   exerciseCountdownId = window.setInterval(() => {
-    exerciseCountdownValue--;
-    if (exerciseCountdownValue <= 0) {
+    if (exerciseCountdownValue === 0) {
       window.clearInterval(exerciseCountdownId);
       exerciseCountdownId = null;
       exerciseState = 'running';
       renderExerciseScreen();
-      playExerciseCue([660, 880], 0.22, 0.13);
       startExerciseTimer();
       return;
     }
+    exerciseCountdownValue--;
     document.querySelector('#countdown-number').textContent = exerciseCountdownValue;
+    if (exerciseCountdownValue === 0) playExerciseCue([780], 0.36);
+    else if (exerciseCountdownValue === 1 || exerciseCountdownValue === 2) playExerciseCue([440], 0.2, 0, 0.28);
   }, 1000);
 }
 function cancelExerciseCountdown() {
@@ -259,6 +264,7 @@ function startExerciseTimer() {
   clearExerciseTimers();
   exerciseSegmentLength = exerciseRemainingMs;
   exerciseSegmentStarted = performance.now();
+  startExerciseIllustrationCycle();
   exerciseTimerId = window.setInterval(() => {
     exerciseRemainingMs = Math.max(0, exerciseSegmentLength - (performance.now() - exerciseSegmentStarted));
     updateExerciseTimer(exerciseRemainingMs);
@@ -268,7 +274,16 @@ function startExerciseTimer() {
     }
   }, 100);
 }
-function playExerciseCue(frequencies = [740], beepLength = 0.2, gap = 0.12) {
+function startExerciseIllustrationCycle() {
+  const frames = MORNING_EXERCISES[exerciseIndex].illustrationFrames;
+  if (!frames || frames.length < 2) return;
+  exerciseIllustrationTimerId = window.setInterval(() => {
+    exerciseIllustrationFrameIndex = (exerciseIllustrationFrameIndex + 1) % frames.length;
+    const image = document.querySelector('.exercise-workout-art .exercise-illustration img');
+    if (image) image.src = frames[exerciseIllustrationFrameIndex];
+  }, 1500);
+}
+function playExerciseCue(frequencies = [740], beepLength = 0.2, gap = 0.12, volume = 0.15) {
   try {
     const context = exerciseAudioContext;
     if (!context || context.state !== 'running') return;
@@ -280,7 +295,7 @@ function playExerciseCue(frequencies = [740], beepLength = 0.2, gap = 0.12) {
       oscillator.type = 'sine';
       oscillator.frequency.value = frequency;
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.15, start + 0.025);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.025);
       gain.gain.exponentialRampToValueAtTime(0.0001, start + beepLength);
       oscillator.connect(gain);
       gain.connect(context.destination);
