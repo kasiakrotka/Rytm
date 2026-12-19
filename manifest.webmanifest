@@ -1,0 +1,12 @@
+{
+  "name": "Rytm — Twój plan tygodnia",
+  "short_name": "Rytm",
+  "description": "Spokojny plan tygodnia i codziennych nawyków.",
+  "lang": "pl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f7f7",
+  "theme_color": "#f7f7f7",
+  "icons": [{ "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
