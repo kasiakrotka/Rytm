@@ -82,5 +82,18 @@ body{background:#f7f7f7;color:#3c3c3c}
 .exercise-workout .exercise-timer-value{font-size:54px}
 .exercise-workout .exercise-primary{display:block;width:min(240px,65%);min-width:0;margin:0 auto}
 .exercise-workout-art{width:100%;height:auto;min-height:0;display:grid;place-items:center}
-.exercise-workout-art .exercise-illustration{width:min(100%,500px);height:auto;aspect-ratio:1.14}
+.exercise-workout-art .exercise-illustration{width:min(100%,500px);height:auto;aspect-ratio:2138 / 736}
 @media(max-width:700px){.exercise-workout{gap:26px}.exercise-workout-details{padding-top:0}.exercise-workout-details h1{font-size:29px}.exercise-workout-details .exercise-cue{margin-top:9px;font-size:13px}.exercise-workout .exercise-timer-wrap{margin:24px auto 22px}.exercise-workout .exercise-timer-ring{width:176px;height:176px;flex-basis:176px}.exercise-workout .exercise-timer-ring::before{inset:11px}.exercise-workout .exercise-timer-value{font-size:44px}.exercise-workout .exercise-primary{width:min(220px,65%);min-height:48px}.exercise-workout-art{min-height:0}.exercise-workout-art .exercise-illustration{width:min(100%,450px)}}
+.exercise-header-actions{justify-self:end;display:flex;align-items:center;gap:10px}
+.exercise-skip{display:inline-flex;align-items:center;gap:3px;min-height:30px;padding:0 10px;border:0;border-radius:10px;background:#f5f5f5;color:#6b6b6b;font:700 10px ui-sans-serif,system-ui,sans-serif;cursor:pointer}
+.exercise-skip span{font-size:17px;line-height:1}
+.exercise-skip:hover{background:#eaeaea;color:#444}
+.exercise-skip[hidden]{display:none}
+@media(max-width:700px){.exercise-header-actions{gap:7px}.exercise-skip{min-height:29px;padding:0 8px;font-size:9px}}
+.exercise-illustration-pair{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:12px}
+.exercise-illustration-pair img{width:calc(50% - 6px);height:100%;object-fit:contain}
+.exercise-illustration-pair.is-right img{transform:scaleX(-1)}
+.exercise-illustration img.flip-horizontal{transform:scaleX(-1)}
+.exercise-illustration.has-frames{position:relative;overflow:hidden}
+.exercise-illustration.has-frames>img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.exercise-illustration.has-contained-frames>img{object-fit:contain}

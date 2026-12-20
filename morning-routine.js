@@ -69,6 +69,7 @@ function renderExerciseScreen() {
   countdown.hidden = exerciseState !== 'countdown';
   if (exerciseState === 'countdown') document.querySelector('#countdown-number').textContent = exerciseCountdownValue;
   document.querySelector('#exercise-header-step').textContent = isComplete ? 'GOTOWE' : `Ćwiczenie ${exerciseIndex + 1} z ${MORNING_EXERCISES.length}`;
+  document.querySelector('#exercise-skip').hidden = isComplete;
   exerciseContent.replaceChildren();
 
   if (isComplete) {
@@ -92,8 +93,11 @@ function renderExerciseScreen() {
   artPanel.className = 'exercise-workout-art';
   const illustration = document.createElement('div');
   illustration.className = 'exercise-illustration';
+  if (exercise.illustrationAspectRatio) illustration.style.aspectRatio = exercise.illustrationAspectRatio;
+  if (exercise.illustrationFit === 'contain') illustration.classList.add('has-contained-frames');
   illustration.innerHTML = exercise.illustration;
   if (exercise.illustrationFrames) {
+    illustration.classList.add('has-frames');
     const image = illustration.querySelector('img');
     if (image) image.src = exercise.illustrationFrames[exerciseIllustrationFrameIndex];
   }
@@ -103,9 +107,11 @@ function renderExerciseScreen() {
   details.className = 'exercise-workout-details';
   const title = document.createElement('h1');
   title.textContent = exercise.title;
-  const cue = document.createElement('p');
-  cue.className = 'exercise-cue';
-  setExerciseCue(cue, exercise.cue);
+  const cue = exercise.cue ? document.createElement('p') : null;
+  if (cue) {
+    cue.className = 'exercise-cue';
+    setExerciseCue(cue, exercise.cue);
+  }
   const variant = exercise.variant ? document.createElement('p') : null;
   if (variant) {
     variant.className = 'exercise-variant';
@@ -128,7 +134,8 @@ function renderExerciseScreen() {
   action.className = 'exercise-primary';
   action.textContent = exerciseState === 'ready' ? 'Start' : exerciseState === 'paused' ? 'Wznów' : 'Pauza';
   action.addEventListener('click', handleExerciseAction);
-  details.append(title, cue);
+  details.append(title);
+  if (cue) details.append(cue);
   if (variant) details.append(variant);
   details.append(timerWrap, action);
   layout.append(details, artPanel);
@@ -139,6 +146,7 @@ function renderMorningOverview() {
   const countdown = document.querySelector('#exercise-countdown');
   countdown.hidden = true;
   document.querySelector('#exercise-header-step').textContent = `${MORNING_EXERCISES.length} ĆWICZENIA`;
+  document.querySelector('#exercise-skip').hidden = true;
   exerciseContent.replaceChildren();
 
   const overview = document.createElement('div');
@@ -149,7 +157,10 @@ function renderMorningOverview() {
   title.textContent = 'Poranne rozciąganie';
   const duration = document.createElement('div');
   duration.className = 'routine-duration';
-  duration.innerHTML = `<span><strong>${MORNING_ROUTINE_SECONDS} sek.</strong><small>Łączny czas ćwiczeń</small></span>`;
+  const totalMinutes = Math.floor(MORNING_ROUTINE_SECONDS / 60);
+  const remainingSeconds = MORNING_ROUTINE_SECONDS % 60;
+  const formattedDuration = `${totalMinutes ? `${totalMinutes}m` : ''}${remainingSeconds ? `${remainingSeconds}s` : ''}`;
+  duration.innerHTML = `<span><strong>${formattedDuration}</strong><small>Łączny czas ćwiczeń</small></span>`;
   const source = document.createElement('a');
   source.className = 'routine-source';
   source.href = MORNING_ROUTINE_VIDEO;
@@ -185,12 +196,14 @@ function renderMorningOverview() {
   details.className = 'routine-first-details';
   const exerciseTitle = document.createElement('h2');
   exerciseTitle.textContent = first.title;
-  const cue = document.createElement('p');
-  setExerciseCue(cue, first.cue);
+  const cue = first.cue ? document.createElement('p') : null;
+  if (cue) setExerciseCue(cue, first.cue);
   const variant = document.createElement('p');
   variant.className = 'exercise-variant';
   variant.textContent = first.variant;
-  details.append(exerciseTitle, cue, variant);
+  details.append(exerciseTitle);
+  if (cue) details.append(cue);
+  if (first.variant) details.append(variant);
   preview.append(previewLabel, details, art);
   overview.append(intro, preview);
   exerciseContent.append(overview);
@@ -281,7 +294,7 @@ function startExerciseIllustrationCycle() {
     exerciseIllustrationFrameIndex = (exerciseIllustrationFrameIndex + 1) % frames.length;
     const image = document.querySelector('.exercise-workout-art .exercise-illustration img');
     if (image) image.src = frames[exerciseIllustrationFrameIndex];
-  }, 1500);
+  }, MORNING_EXERCISES[exerciseIndex].illustrationIntervalMs || 1500);
 }
 function playExerciseCue(frequencies = [740], beepLength = 0.2, gap = 0.12, volume = 0.15) {
   try {
@@ -317,6 +330,7 @@ function finishCurrentExercise() {
   playExerciseCue(isLastExercise ? [740, 988] : [740, 660, 740], isLastExercise ? 0.22 : 0.18, 0.12);
   if (!isLastExercise) {
     exerciseIndex++;
+    exerciseIllustrationFrameIndex = 0;
     exerciseRemainingMs = MORNING_EXERCISES[exerciseIndex].seconds * 1000;
     exerciseState = 'running';
     renderExerciseScreen();
@@ -327,12 +341,28 @@ function finishCurrentExercise() {
   exerciseState = 'complete';
   renderExerciseScreen();
 }
+function skipCurrentExercise() {
+  clearExerciseTimers();
+  if (exerciseIndex + 1 >= MORNING_EXERCISES.length) {
+    markMorningRoutineDone();
+    exerciseState = 'complete';
+    renderExerciseScreen();
+    return;
+  }
+  exerciseIndex++;
+  exerciseIllustrationFrameIndex = 0;
+  exerciseRemainingMs = MORNING_EXERCISES[exerciseIndex].seconds * 1000;
+  exerciseState = 'running';
+  renderExerciseScreen();
+  startExerciseTimer();
+}
 function markMorningRoutineDone() { onRoutineComplete(); }
 let onRoutineComplete = () => {};
 
 export function initMorningRoutine(onComplete) {
   onRoutineComplete = onComplete;
   document.querySelector('#exercise-exit').addEventListener('click', closeMorningRoutine);
+  document.querySelector('#exercise-skip').addEventListener('click', skipCurrentExercise);
   document.querySelector('#countdown-cancel').addEventListener('click', cancelExerciseCountdown);
   window.addEventListener('popstate', syncMorningRoutineRoute);
 }
