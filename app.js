@@ -7,11 +7,30 @@ const TASK_VIEWS = new Map([
   ['Poranne rozciąganie', openMorningRoutine],
 ]);
 const STORAGE_KEY = 'rytm-completions-v2';
+let screenWakeLock = null;
+let screenWakeLockRequest = null;
 const today = new Date();
 const todayKey = dateKey(today);
 const dayIndex = (today.getDay() + 6) % 7;
 let activeTask = null;
 let completions = readCompletions();
+
+async function keepScreenAwake() {
+  if (!('wakeLock' in navigator) || document.visibilityState !== 'visible' || screenWakeLock || screenWakeLockRequest) return;
+  screenWakeLockRequest = true;
+  try {
+    const wakeLock = await navigator.wakeLock.request('screen');
+    screenWakeLock = wakeLock;
+    wakeLock.addEventListener('release', () => {
+      if (screenWakeLock === wakeLock) screenWakeLock = null;
+    });
+  } catch { /* Wake Lock is unavailable or the browser denied the request. */ }
+  finally { screenWakeLockRequest = null; }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') keepScreenAwake();
+});
 
 function readCompletions() {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
@@ -120,5 +139,6 @@ initAnchor();
 render();
 syncMorningRoutineRoute();
 loadWeather();
+keepScreenAwake();
 
 

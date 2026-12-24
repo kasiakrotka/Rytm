@@ -361,6 +361,11 @@ let onRoutineComplete = () => {};
 
 export function initMorningRoutine(onComplete) {
   onRoutineComplete = onComplete;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && !exerciseScreen.hidden && ['countdown', 'running'].includes(exerciseState)) {
+      prepareExerciseAudio();
+    }
+  });
   document.querySelector('#exercise-exit').addEventListener('click', closeMorningRoutine);
   document.querySelector('#exercise-skip').addEventListener('click', skipCurrentExercise);
   document.querySelector('#countdown-cancel').addEventListener('click', cancelExerciseCountdown);
