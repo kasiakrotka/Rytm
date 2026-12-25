@@ -7,14 +7,35 @@ const TASK_VIEWS = new Map([
   ['Poranne rozciąganie', openMorningRoutine],
 ]);
 const STORAGE_KEY = 'rytm-completions-v2';
+const DEV_DATE_KEY = 'rytm-dev-date';
+const isLocalDevelopment = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 let screenWakeLock = null;
 let screenWakeLockRequest = null;
 let screenWakeLockEnabled = false;
-const today = new Date();
-const todayKey = dateKey(today);
-const dayIndex = (today.getDay() + 6) % 7;
+let today = getEffectiveDate();
+let todayKey = dateKey(today);
+let dayIndex = getDayIndex(today);
 let activeTask = null;
 let completions = readCompletions();
+
+function getEffectiveDate() {
+  const savedDate = isLocalDevelopment ? localStorage.getItem(DEV_DATE_KEY) : null;
+  if (savedDate && /^\d{4}-\d{2}-\d{2}$/.test(savedDate)) {
+    const [year, month, day] = savedDate.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
+    if (date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day) return date;
+  }
+  return new Date();
+}
+function getDayIndex(date) { return (date.getDay() + 6) % 7; }
+function setEffectiveDate(dateValue) {
+  if (dateValue) localStorage.setItem(DEV_DATE_KEY, dateValue);
+  else localStorage.removeItem(DEV_DATE_KEY);
+  today = getEffectiveDate();
+  todayKey = dateKey(today);
+  dayIndex = getDayIndex(today);
+  render();
+}
 
 async function keepScreenAwake() {
   if (!screenWakeLockEnabled || !('wakeLock' in navigator) || document.visibilityState !== 'visible' || screenWakeLock || screenWakeLockRequest) return;
@@ -53,6 +74,9 @@ function render() {
   const todayLabel = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long' }).format(today);
   document.querySelector('#today-heading').textContent = WEEKDAYS[dayIndex];
   document.querySelector('#today-date').textContent = todayLabel;
+  const devDateControls = document.querySelector('#dev-date-controls');
+  devDateControls.hidden = !isLocalDevelopment;
+  if (isLocalDevelopment) document.querySelector('#dev-date').value = localStorage.getItem(DEV_DATE_KEY) || dateKey(new Date());
 
   const host = document.querySelector('#today-tasks');
   host.replaceChildren();
@@ -142,13 +166,16 @@ function completeMorningRoutine() {
 
 const installButton = document.querySelector('#install-button');
 const appInfoDialog = document.querySelector('#app-info-dialog');
+if (isLocalDevelopment) {
+  document.querySelector('#dev-date').addEventListener('change', event => setEffectiveDate(event.target.value));
+  document.querySelector('#dev-date-reset').addEventListener('click', () => setEffectiveDate(''));
+}
 document.querySelector('#open-app-info').addEventListener('click', () => appInfoDialog.showModal());
 let installPrompt;
 window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; installButton.hidden = false; });
 installButton.addEventListener('click', async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; installButton.hidden = true; });
 window.addEventListener('appinstalled', () => { installButton.hidden = true; });
 if ('serviceWorker' in navigator) {
-  const isLocalDevelopment = ['localhost', '127.0.0.1'].includes(location.hostname);
   if (isLocalDevelopment) {
     navigator.serviceWorker.getRegistrations()
       .then(registrations => Promise.all(registrations.map(registration => registration.unregister())))
