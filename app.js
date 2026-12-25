@@ -9,6 +9,7 @@ const TASK_VIEWS = new Map([
 const STORAGE_KEY = 'rytm-completions-v2';
 let screenWakeLock = null;
 let screenWakeLockRequest = null;
+let screenWakeLockEnabled = false;
 const today = new Date();
 const todayKey = dateKey(today);
 const dayIndex = (today.getDay() + 6) % 7;
@@ -16,7 +17,7 @@ let activeTask = null;
 let completions = readCompletions();
 
 async function keepScreenAwake() {
-  if (!('wakeLock' in navigator) || document.visibilityState !== 'visible' || screenWakeLock || screenWakeLockRequest) return;
+  if (!screenWakeLockEnabled || !('wakeLock' in navigator) || document.visibilityState !== 'visible' || screenWakeLock || screenWakeLockRequest) return;
   screenWakeLockRequest = true;
   try {
     const wakeLock = await navigator.wakeLock.request('screen');
@@ -31,6 +32,14 @@ async function keepScreenAwake() {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') keepScreenAwake();
 });
+function enableScreenWakeLock() {
+  screenWakeLockEnabled = true;
+  keepScreenAwake();
+  document.removeEventListener('pointerdown', enableScreenWakeLock);
+  document.removeEventListener('keydown', enableScreenWakeLock);
+}
+document.addEventListener('pointerdown', enableScreenWakeLock, { passive: true });
+document.addEventListener('keydown', enableScreenWakeLock);
 
 function readCompletions() {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
@@ -139,6 +148,5 @@ initAnchor();
 render();
 syncMorningRoutineRoute();
 loadWeather();
-keepScreenAwake();
 
 
