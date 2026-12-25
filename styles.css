@@ -97,3 +97,9 @@ body{background:#f7f7f7;color:#3c3c3c}
 .exercise-illustration.has-frames{position:relative;overflow:hidden}
 .exercise-illustration.has-frames>img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
 .exercise-illustration.has-contained-frames>img{object-fit:contain}
+.exercise-countdown.is-paused{align-items:start;padding:86px 16px 0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
+.exercise-countdown.is-paused .countdown-panel{width:max-content;max-width:min(420px,100%);padding:11px 15px;border:1px solid rgba(120,135,115,.22);border-radius:14px;background:rgba(255,255,255,.95);box-shadow:0 6px 24px rgba(48,64,42,.12);animation:none;pointer-events:auto}
+.exercise-countdown.is-paused .countdown-number[hidden]{display:none}
+.exercise-countdown.is-paused .countdown-panel p{font-size:10px;letter-spacing:.6px}
+.exercise-countdown.is-paused .countdown-panel button{margin-top:8px}
+@media(max-width:700px){.exercise-countdown.is-paused{padding-top:72px}.exercise-countdown.is-paused .countdown-panel{padding:9px 12px}}

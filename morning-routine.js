@@ -10,7 +10,9 @@ let exerciseRemainingMs = 0;
 let exerciseTimerId = null;
 let exerciseCountdownId = null;
 let exerciseIllustrationTimerId = null;
+let exerciseFinishTimeoutId = null;
 let exerciseCountdownValue = 5;
+let exerciseTimerCuedSeconds = new Set();
 let exerciseIllustrationFrameIndex = 0;
 let exerciseSegmentStarted = 0;
 let exerciseSegmentLength = 0;
@@ -20,9 +22,11 @@ function clearExerciseTimers() {
   if (exerciseTimerId !== null) window.clearInterval(exerciseTimerId);
   if (exerciseCountdownId !== null) window.clearInterval(exerciseCountdownId);
   if (exerciseIllustrationTimerId !== null) window.clearInterval(exerciseIllustrationTimerId);
+  if (exerciseFinishTimeoutId !== null) window.clearTimeout(exerciseFinishTimeoutId);
   exerciseTimerId = null;
   exerciseCountdownId = null;
   exerciseIllustrationTimerId = null;
+  exerciseFinishTimeoutId = null;
 }
 export function openMorningRoutine({ updateUrl = true } = {}) {
   if (updateUrl && location.hash !== MORNING_ROUTINE_HASH) {
@@ -66,8 +70,19 @@ function renderExerciseScreen() {
   }
   const isComplete = exerciseState === 'complete';
   const countdown = document.querySelector('#exercise-countdown');
-  countdown.hidden = exerciseState !== 'countdown';
-  if (exerciseState === 'countdown') document.querySelector('#countdown-number').textContent = exerciseCountdownValue;
+  const isInitialCountdown = exerciseState === 'countdown';
+  const isTransitionCountdown = ['transition', 'transitionPaused'].includes(exerciseState);
+  const isTransitionPaused = exerciseState === 'transitionPaused';
+  const countdownNumber = document.querySelector('#countdown-number');
+  countdown.hidden = !isInitialCountdown && !isTransitionCountdown;
+  countdown.classList.toggle('is-paused', isTransitionPaused);
+  countdownNumber.hidden = isTransitionPaused;
+  if (isInitialCountdown || isTransitionCountdown) countdownNumber.textContent = exerciseCountdownValue;
+  document.querySelector('#countdown-label').textContent = isInitialCountdown
+    ? 'PRZYGOTUJ SIĘ DO ĆWICZENIA'
+    : isTransitionPaused ? 'ODLICZANIE ZATRZYMANE' : 'NASTĘPNE ĆWICZENIE';
+  document.querySelector('#countdown-cancel').textContent = isInitialCountdown
+    ? 'Anuluj' : isTransitionPaused ? 'Wznów odliczanie' : 'Pauza';
   document.querySelector('#exercise-header-step').textContent = isComplete ? 'GOTOWE' : `Ćwiczenie ${exerciseIndex + 1} z ${MORNING_EXERCISES.length}`;
   document.querySelector('#exercise-skip').hidden = isComplete;
   exerciseContent.replaceChildren();
@@ -132,6 +147,7 @@ function renderExerciseScreen() {
   const action = document.createElement('button');
   action.type = 'button';
   action.className = 'exercise-primary';
+  action.hidden = ['transition', 'transitionPaused'].includes(exerciseState);
   action.textContent = exerciseState === 'ready' ? 'Start' : exerciseState === 'paused' ? 'Wznów' : 'Pauza';
   action.addEventListener('click', handleExerciseAction);
   details.append(title);
@@ -264,14 +280,27 @@ function startExerciseCountdown() {
     }
     exerciseCountdownValue--;
     document.querySelector('#countdown-number').textContent = exerciseCountdownValue;
-    if (exerciseCountdownValue === 0) playExerciseCue([780], 0.36);
-    else if (exerciseCountdownValue === 1 || exerciseCountdownValue === 2) playExerciseCue([440], 0.2, 0, 0.28);
+    playCountdownCue(exerciseCountdownValue);
   }, 1000);
 }
 function cancelExerciseCountdown() {
   clearExerciseTimers();
   exerciseState = 'ready';
   renderExerciseScreen();
+}
+function handleCountdownControl() {
+  if (exerciseState === 'transition') {
+    if (exerciseCountdownId !== null) window.clearInterval(exerciseCountdownId);
+    exerciseCountdownId = null;
+    exerciseState = 'transitionPaused';
+    renderExerciseScreen();
+  } else if (exerciseState === 'transitionPaused') {
+    exerciseState = 'transition';
+    renderExerciseScreen();
+    startExerciseCountdown();
+  } else {
+    cancelExerciseCountdown();
+  }
 }
 function startExerciseTimer() {
   clearExerciseTimers();
@@ -281,11 +310,26 @@ function startExerciseTimer() {
   exerciseTimerId = window.setInterval(() => {
     exerciseRemainingMs = Math.max(0, exerciseSegmentLength - (performance.now() - exerciseSegmentStarted));
     updateExerciseTimer(exerciseRemainingMs);
+    const remainingSeconds = Math.ceil(exerciseRemainingMs / 1000);
+    if ([2, 1, 0].includes(remainingSeconds) && !exerciseTimerCuedSeconds.has(remainingSeconds)) {
+      exerciseTimerCuedSeconds.add(remainingSeconds);
+      playCountdownCue(remainingSeconds);
+    }
     if (exerciseRemainingMs <= 0) {
       clearExerciseTimers();
-      finishCurrentExercise();
+      exerciseState = 'finishing';
+      const action = document.querySelector('.exercise-workout-details .exercise-primary');
+      if (action) action.disabled = true;
+      exerciseFinishTimeoutId = window.setTimeout(() => {
+        exerciseFinishTimeoutId = null;
+        finishCurrentExercise();
+      }, 1000);
     }
   }, 100);
+}
+function playCountdownCue(value) {
+  if (value === 0) playExerciseCue([780], 0.36);
+  else if (value === 1 || value === 2) playExerciseCue([440], 0.2, 0, 0.36);
 }
 function startExerciseIllustrationCycle() {
   const frames = MORNING_EXERCISES[exerciseIndex].illustrationFrames;
@@ -327,14 +371,15 @@ function prepareExerciseAudio() {
 }
 function finishCurrentExercise() {
   const isLastExercise = exerciseIndex + 1 >= MORNING_EXERCISES.length;
-  playExerciseCue(isLastExercise ? [740, 988] : [740, 660, 740], isLastExercise ? 0.22 : 0.18, 0.12);
+  exerciseTimerCuedSeconds = new Set();
   if (!isLastExercise) {
     exerciseIndex++;
     exerciseIllustrationFrameIndex = 0;
     exerciseRemainingMs = MORNING_EXERCISES[exerciseIndex].seconds * 1000;
-    exerciseState = 'running';
+    exerciseCountdownValue = 5;
+    exerciseState = 'transition';
     renderExerciseScreen();
-    startExerciseTimer();
+    startExerciseCountdown();
     return;
   }
   markMorningRoutineDone();
@@ -343,6 +388,7 @@ function finishCurrentExercise() {
 }
 function skipCurrentExercise() {
   clearExerciseTimers();
+  exerciseTimerCuedSeconds = new Set();
   if (exerciseIndex + 1 >= MORNING_EXERCISES.length) {
     markMorningRoutineDone();
     exerciseState = 'complete';
@@ -362,13 +408,13 @@ let onRoutineComplete = () => {};
 export function initMorningRoutine(onComplete) {
   onRoutineComplete = onComplete;
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && !exerciseScreen.hidden && ['countdown', 'running'].includes(exerciseState)) {
+    if (document.visibilityState === 'visible' && !exerciseScreen.hidden && ['countdown', 'transition', 'running'].includes(exerciseState)) {
       prepareExerciseAudio();
     }
   });
   document.querySelector('#exercise-exit').addEventListener('click', closeMorningRoutine);
   document.querySelector('#exercise-skip').addEventListener('click', skipCurrentExercise);
-  document.querySelector('#countdown-cancel').addEventListener('click', cancelExerciseCountdown);
+  document.querySelector('#countdown-cancel').addEventListener('click', handleCountdownControl);
   window.addEventListener('popstate', syncMorningRoutineRoute);
 }
 
