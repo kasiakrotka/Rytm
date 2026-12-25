@@ -1,12 +1,18 @@
 export const WEEKDAYS = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Niedziela'];
+export const TASK_CATEGORIES = [
+  { title: 'Zdrowie', tasks: ['Poranne rozciąganie', 'Rozciąganie w trakcie pracy', 'Rozciąganie po pracy'] },
+  { title: 'Dom', tasks: ['Porządki', 'Podlewanie roślin'] },
+  { title: 'Zwierzaki', tasks: ['Odkłaczanie', 'Pazurki'] },
+  { title: 'Dla siebie', tasks: ['Chwila dla siebie', 'Czas na hobby', 'Czas dla siebie', 'Chwila na hobby', 'Wieczorne wyciszenie', 'Spokojny początek dnia', 'Przygotuj się na tydzień'] },
+];
 export const TASKS_BY_DAY = [
-  ['Poranne rozciąganie', 'Ćwiczenia w środku dnia', 'Ćwiczenia po pracy', 'Chwila dla siebie', 'Małe porządki', 'Wieczorne wyciszenie'],
-  ['Poranne rozciąganie', 'Ćwiczenia w środku dnia', 'Ćwiczenia po pracy', 'Chwila dla siebie', 'Małe porządki', 'Wieczorne wyciszenie'],
-  ['Poranne rozciąganie', 'Ćwiczenia w środku dnia', 'Podlej roślinki', 'Małe porządki', 'Czas na hobby', 'Wieczorne wyciszenie'],
-  ['Poranne rozciąganie', 'Ćwiczenia w środku dnia', 'Ćwiczenia po pracy', 'Chwila dla siebie', 'Małe porządki', 'Wieczorne wyciszenie'],
-  ['Poranne rozciąganie', 'Ćwiczenia w środku dnia', 'Ćwiczenia po pracy', 'Chwila dla siebie', 'Małe porządki', 'Wieczorne wyciszenie'],
-  ['Poranne rozciąganie', 'Czas dla siebie', 'Małe porządki', 'Zadbaj o roślinki', 'Chwila na hobby', 'Wieczorne wyciszenie'],
-  ['Spokojny początek dnia', 'Przygotuj się na tydzień', 'Poranne rozciąganie', 'Chwila dla siebie', 'Małe porządki', 'Wieczorne wyciszenie'],
+  ['Poranne rozciąganie', 'Rozciąganie w trakcie pracy', 'Rozciąganie po pracy', 'Chwila dla siebie', 'Porządki', 'Wieczorne wyciszenie', 'Odkłaczanie', 'Pazurki'],
+  ['Poranne rozciąganie', 'Rozciąganie w trakcie pracy', 'Rozciąganie po pracy', 'Chwila dla siebie', 'Porządki', 'Wieczorne wyciszenie', 'Odkłaczanie', 'Pazurki'],
+  ['Poranne rozciąganie', 'Rozciąganie w trakcie pracy', 'Podlewanie roślin', 'Porządki', 'Czas na hobby', 'Wieczorne wyciszenie', 'Odkłaczanie', 'Pazurki'],
+  ['Poranne rozciąganie', 'Rozciąganie w trakcie pracy', 'Rozciąganie po pracy', 'Chwila dla siebie', 'Porządki', 'Wieczorne wyciszenie', 'Odkłaczanie', 'Pazurki'],
+  ['Poranne rozciąganie', 'Rozciąganie w trakcie pracy', 'Rozciąganie po pracy', 'Chwila dla siebie', 'Porządki', 'Wieczorne wyciszenie', 'Odkłaczanie', 'Pazurki'],
+  ['Poranne rozciąganie', 'Czas dla siebie', 'Porządki', 'Podlewanie roślin', 'Chwila na hobby', 'Wieczorne wyciszenie', 'Odkłaczanie', 'Pazurki'],
+  ['Spokojny początek dnia', 'Przygotuj się na tydzień', 'Poranne rozciąganie', 'Chwila dla siebie', 'Porządki', 'Wieczorne wyciszenie', 'Odkłaczanie', 'Pazurki'],
 ];
 export const MORNING_EXERCISES = [
   {

@@ -1,4 +1,4 @@
-import { WEEKDAYS, TASKS_BY_DAY } from './app-data.js';
+import { WEEKDAYS, TASKS_BY_DAY, TASK_CATEGORIES } from './app-data.js';
 import { initMorningRoutine, openMorningRoutine, syncMorningRoutineRoute } from './morning-routine.js';
 import { initAnchor } from './anchor.js';
 import { loadWeather } from './weather.js';
@@ -58,22 +58,35 @@ function render() {
 
   const host = document.querySelector('#today-tasks');
   host.replaceChildren();
-  tasks.forEach((task, index) => {
-    const tile = document.createElement('button');
-    tile.type = 'button';
-    tile.className = `task-tile${isComplete(todayKey, index) ? ' done' : ''}`;
-    tile.setAttribute('aria-label', `${index + 1}. ${task}, ${isComplete(todayKey, index) ? 'wykonane' : 'do zrobienia'}`);
-    const check = document.createElement('span');
-    check.className = 'task-check';
-    check.textContent = isComplete(todayKey, index) ? '✓' : String(index + 1).padStart(2, '0');
-    const label = document.createElement('span');
-    label.className = 'task-name';
-    label.textContent = task;
-    const dot = document.createElement('span');
-    dot.className = 'task-dot';
-    tile.append(check, label, dot);
-    tile.addEventListener('click', () => (TASK_VIEWS.get(task) || (() => openTask(index, task)))());
-    host.append(tile);
+  TASK_CATEGORIES.forEach(category => {
+    const categoryTasks = tasks.map((task, index) => ({ task, index })).filter(({ task }) => category.tasks.includes(task));
+    if (!categoryTasks.length) return;
+    const group = document.createElement('section');
+    group.className = 'task-category';
+    const heading = document.createElement('h3');
+    heading.className = 'task-category-heading';
+    heading.textContent = category.title;
+    const tiles = document.createElement('div');
+    tiles.className = 'task-category-tiles';
+    categoryTasks.forEach(({ task, index }, categoryIndex) => {
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = `task-tile${isComplete(todayKey, index) ? ' done' : ''}`;
+      tile.setAttribute('aria-label', `${task}, ${isComplete(todayKey, index) ? 'wykonane' : 'do zrobienia'}`);
+      const check = document.createElement('span');
+      check.className = 'task-check';
+      check.textContent = isComplete(todayKey, index) ? '✓' : String(categoryIndex + 1).padStart(2, '0');
+      const label = document.createElement('span');
+      label.className = 'task-name';
+      label.textContent = task;
+      const dot = document.createElement('span');
+      dot.className = 'task-dot';
+      tile.append(check, label, dot);
+      tile.addEventListener('click', () => (TASK_VIEWS.get(task) || (() => openTask(index, task)))());
+      tiles.append(tile);
+    });
+    group.append(heading, tiles);
+    host.append(group);
   });
 
   const count = tasks.length;
@@ -99,6 +112,13 @@ function openTask(index, name) {
   activeTask = { dateKey: todayKey, index };
   document.querySelector('#dialog-day').textContent = WEEKDAYS[dayIndex];
   document.querySelector('#dialog-title').textContent = name;
+  const isPetCareTask = name === 'Odkłaczanie' || name === 'Pazurki';
+  document.querySelector('.dialog-description').textContent = name === 'Odkłaczanie'
+    ? 'Czas podać Esce odkłaczacz — pół łyżeczki.'
+    : name === 'Pazurki'
+      ? 'Czas obciąć Esce szpony.'
+      : 'Tutaj pojawi się Twoja lista kroków do wykonania.';
+  document.querySelector('.empty-steps').hidden = isPetCareTask;
   document.querySelector('#dialog-done').innerHTML = isComplete(todayKey, index) ? 'Oznacz jako niewykonane <span>↶</span>' : 'Oznacz jako zrobione <span>✓</span>';
   document.querySelector('#task-dialog').showModal();
 }
