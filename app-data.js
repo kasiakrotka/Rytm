@@ -39,6 +39,7 @@ export const MORNING_EXERCISES = [
   },
   {
     title: 'Koci grzbiet – krowi grzbiet',
+    cue: 'Ustaw się na czworakach, z dłońmi pod barkami i kolanami pod biodrami. Zacznij od kociego grzbietu przez 20 sekund, potem przez kolejne 20 sekund wykonuj ruch krowy, łagodnie opuszczając brzuch i unosząc klatkę piersiową. Zmieniaj ruch przy każdym długim sygnale i powtarzaj naprzemiennie do końca 2 minut.',
     seconds: 120,
     illustration: '<img src="./illustrations/moring-stretching/07-koci-grzbiet.png" alt="Pozycja kociego grzbietu">',
     illustrationFrames: ['./illustrations/moring-stretching/07-koci-grzbiet.png', './illustrations/moring-stretching/08-krowa.png'],

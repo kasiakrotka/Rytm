@@ -59,6 +59,7 @@ body{background:#f7f7f7;color:#3c3c3c}
 .routine-source{display:block;width:max-content;margin:0 auto 20px;padding:2px 0;border:0;background:transparent;color:#a0a0a0;font-size:10px;font-weight:500;text-decoration:underline;text-underline-offset:3px;transition:color .15s}
 .routine-source:hover{color:#6f6f6f}
 .routine-start{display:block;width:50%;max-width:360px;margin:0 auto}
+.routine-pause-tip{max-width:400px;margin:12px auto 0;color:#858585;font-size:11px;line-height:1.55}
 .routine-first-exercise{align-self:end;width:min(100%,520px);margin-inline:auto;text-align:center}
 .routine-first-label{margin:0 0 10px;color:#8b8b8b;font-size:9px;font-weight:750;letter-spacing:.9px;text-align:center}
 
@@ -69,7 +70,7 @@ body{background:#f7f7f7;color:#3c3c3c}
 .routine-first-details p{margin:0;color:#777;font-size:11px;line-height:1.5}
 .routine-first-details .exercise-variant{margin-top:8px;color:#a1a1a1;font-size:10px}
 
-@media(max-width:700px){.routine-overview{display:flex;flex-direction:column;align-items:stretch;gap:46px}.routine-overview-intro{max-width:none}.routine-overview-intro h1{font-size:32px}.routine-duration{margin:17px 0 12px}.routine-source{margin-bottom:16px}.routine-start{min-height:49px}.routine-first-exercise{width:100%}.routine-first-label{margin-bottom:8px}.routine-first-art{height:170px;margin-top:12px}.routine-first-details{padding:22px 26px}.routine-first-details h2{font-size:16px}}
+@media(max-width:700px){.routine-overview{display:flex;flex-direction:column;align-items:stretch;gap:46px}.routine-overview-intro{max-width:none}.routine-overview-intro h1{font-size:32px}.routine-duration{margin:17px 0 12px}.routine-source{margin-bottom:16px}.routine-start{min-height:49px}.routine-pause-tip{max-width:340px;font-size:11px}.routine-first-exercise{width:100%}.routine-first-label{margin-bottom:8px}.routine-first-art{height:170px;margin-top:12px}.routine-first-details{padding:22px 26px}.routine-first-details h2{font-size:16px}}
 
 .exercise-workout{width:min(980px,100%);height:auto;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:30px}
 .exercise-workout-details{width:min(100%,560px);align-self:start;padding-top:8px;text-align:center}

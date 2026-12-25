@@ -13,6 +13,7 @@ let exerciseIllustrationTimerId = null;
 let exerciseFinishTimeoutId = null;
 let exerciseCountdownValue = 5;
 let exerciseTimerCuedSeconds = new Set();
+let exerciseTimerCuedMilestones = new Set();
 let exerciseIllustrationFrameIndex = 0;
 let exerciseSegmentStarted = 0;
 let exerciseSegmentLength = 0;
@@ -35,6 +36,8 @@ export function openMorningRoutine({ updateUrl = true } = {}) {
   clearExerciseTimers();
   prepareExerciseAudio();
   exerciseIndex = 0;
+  exerciseTimerCuedSeconds = new Set();
+  exerciseTimerCuedMilestones = new Set();
   exerciseIllustrationFrameIndex = 0;
   exerciseState = 'ready';
   exerciseView = 'overview';
@@ -196,7 +199,10 @@ function renderMorningOverview() {
     renderExerciseScreen();
     startExerciseCountdown();
   });
-  intro.append(title, duration, source, start);
+  const pauseTip = document.createElement('p');
+  pauseTip.className = 'routine-pause-tip';
+  pauseTip.textContent = 'Podczas odliczania do kolejnego ćwiczenia wybierz Pauza, aby spokojnie przeczytać instrukcję i obejrzeć ilustrację. Wznów odliczanie, gdy będziesz gotowa.';
+  intro.append(title, duration, source, start, pauseTip);
 
   const first = MORNING_EXERCISES[0];
   const preview = document.createElement('section');
@@ -315,6 +321,17 @@ function startExerciseTimer() {
       exerciseTimerCuedSeconds.add(remainingSeconds);
       playCountdownCue(remainingSeconds);
     }
+    if ([0, 5].includes(exerciseIndex)) {
+      const durationMs = MORNING_EXERCISES[exerciseIndex].seconds * 1000;
+      const elapsedMs = durationMs - exerciseRemainingMs;
+      const milestoneIntervalSeconds = exerciseIndex === 0 ? 10 : 20;
+      const milestoneSeconds = Math.floor(elapsedMs / (milestoneIntervalSeconds * 1000)) * milestoneIntervalSeconds;
+      const finalTenStartsAt = durationMs / 1000 - 10;
+      if (milestoneSeconds >= 10 && milestoneSeconds < finalTenStartsAt && !exerciseTimerCuedMilestones.has(milestoneSeconds)) {
+        exerciseTimerCuedMilestones.add(milestoneSeconds);
+        playCountdownCue(0);
+      }
+    }
     if (exerciseRemainingMs <= 0) {
       clearExerciseTimers();
       exerciseState = 'finishing';
@@ -372,6 +389,7 @@ function prepareExerciseAudio() {
 function finishCurrentExercise() {
   const isLastExercise = exerciseIndex + 1 >= MORNING_EXERCISES.length;
   exerciseTimerCuedSeconds = new Set();
+  exerciseTimerCuedMilestones = new Set();
   if (!isLastExercise) {
     exerciseIndex++;
     exerciseIllustrationFrameIndex = 0;
@@ -389,6 +407,7 @@ function finishCurrentExercise() {
 function skipCurrentExercise() {
   clearExerciseTimers();
   exerciseTimerCuedSeconds = new Set();
+  exerciseTimerCuedMilestones = new Set();
   if (exerciseIndex + 1 >= MORNING_EXERCISES.length) {
     markMorningRoutineDone();
     exerciseState = 'complete';
