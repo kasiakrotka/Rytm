@@ -51,8 +51,6 @@ function hasProgress(date) { return (completions[dateKey(date)] || []).length > 
 function render() {
   const tasks = TASKS_BY_DAY[dayIndex];
   const todayLabel = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'long' }).format(today);
-  document.querySelector('#today-label').textContent = `TWÓJ PLAN NA ${WEEKDAYS[dayIndex].toLocaleUpperCase('pl-PL')}`;
-  document.querySelector('#day-title').innerHTML = 'Małe kroki,<br /><span>dobry rytm.</span>';
   document.querySelector('#today-heading').textContent = WEEKDAYS[dayIndex];
   document.querySelector('#today-date').textContent = todayLabel;
 
@@ -143,6 +141,8 @@ function completeMorningRoutine() {
 }
 
 const installButton = document.querySelector('#install-button');
+const appInfoDialog = document.querySelector('#app-info-dialog');
+document.querySelector('#open-app-info').addEventListener('click', () => appInfoDialog.showModal());
 let installPrompt;
 window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; installButton.hidden = false; });
 installButton.addEventListener('click', async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; installButton.hidden = true; });

@@ -13,24 +13,15 @@
   <body>
     <div class="app-shell" id="app-shell">
       <header class="topbar">
-        <a class="brand" href="./" aria-label="Rytm — strona główna">
+        <button class="brand brand-button" id="open-app-info" type="button" aria-label="O aplikacji Rytm">
           <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
           <span>rytm</span>
-        </a>
+        </button>
         <button class="install-button" id="install-button" type="button" hidden>＋ Zainstaluj</button>
         <div class="avatar" aria-label="Twój prywatny plan">✦</div>
       </header>
 
       <main>
-        <section class="welcome-row">
-          <div>
-            <p class="eyebrow" id="today-label">TWÓJ PLAN NA DZIŚ</p>
-            <h1 id="day-title">Dobry rytm<br /><span>zaczyna się dziś.</span></h1>
-            <p class="intro">Zadbaj o swoje tempo. Każde odhaczenie się liczy.</p>
-          </div>
-          <div class="week-illustration" aria-hidden="true"><span class="sun">☼</span><span class="leaf leaf-one">〰</span><span class="leaf leaf-two">〰</span></div>
-        </section>
-
         <section class="stats-grid" aria-label="Podsumowanie">
           <article class="stat-card progress-card">
             <div class="stat-heading"><span class="stat-icon coral">◔</span><span>Dzisiejszy postęp</span></div>
@@ -113,6 +104,12 @@
       <p class="dialog-description">Tutaj pojawi się Twoja lista kroków do wykonania.</p>
       <div class="empty-steps"><span>＋</span> Twoje ćwiczenia i szczegóły dodamy później</div>
       <button class="dialog-done" id="dialog-done" type="button">Oznacz jako zrobione <span>✓</span></button>
+    </dialog>
+    <dialog id="app-info-dialog" class="app-info-dialog" aria-labelledby="app-info-title">
+      <form method="dialog"><button class="dialog-close" aria-label="Zamknij">×</button></form>
+      <div class="dialog-symbol" aria-hidden="true">✦</div>
+      <h2 id="app-info-title">Małe kroki, stały rytm</h2>
+      <p class="app-info-copy">Rytm pomaga układać codzienne zadania i nawyki w prosty plan. Odhaczaj kolejne kroki, obserwuj swój postęp i buduj regularność we własnym tempie. Nie musisz zrobić wszystkiego naraz — wystarczy jeden mały krok.</p>
     </dialog>
     <dialog id="anchor-dialog" class="anchor-dialog" aria-labelledby="anchor-title">
       <button class="anchor-close" id="anchor-close" type="button" aria-label="Zamknij kotwicę">×</button>
